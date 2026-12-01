@@ -51,8 +51,19 @@ const authMiddleware = async (req, res, next) => {
         next();
 
     } catch (error) {
-        return res.status(401).json({
-            message: "Token inválido o expirado"
+        if (
+            error instanceof jwt.JsonWebTokenError ||
+            error instanceof jwt.TokenExpiredError
+        ) {
+            return res.status(401).json({
+                message: "Token inválido o expirado"
+            });
+        }
+
+        console.error("Error en authMiddleware:", error);
+
+        return res.status(500).json({
+            message: "Error interno del servidor"
         });
     }
 };

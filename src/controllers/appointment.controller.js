@@ -1,6 +1,7 @@
 import Availability from "../models/Availability.js";
 import Appointment from "../models/Appointment.js";
 import mongoose from "mongoose";
+import User from "../models/User.js";
 
 export const getAvailableHours = async (req, res, next) => {
     try {
@@ -9,6 +10,23 @@ export const getAvailableHours = async (req, res, next) => {
         if (!fisioterapeutaId || !fecha) {
             return res.status(400).json({
                 message: "fisioterapeutaId y fecha son obligatorios"
+            });
+        }
+
+        if (!mongoose.Types.ObjectId.isValid(fisioterapeutaId)) {
+            return res.status(400).json({
+                message: "El ID del fisioterapeuta no es válido"
+            });
+        }
+
+        const fisioterapeuta = await User.findOne({
+            _id: fisioterapeutaId,
+            rol: "fisioterapeuta"
+        });
+
+        if (!fisioterapeuta) {
+            return res.status(404).json({
+                message: "Fisioterapeuta no encontrado"
             });
         }
 
@@ -134,6 +152,22 @@ export const createAppointment = async (req, res, next) => {
         if (!fisioterapeutaId || !fecha || !hora) {
             return res.status(400).json({
                 message: "Fisioterapeuta, fecha y hora son obligatorios"
+            });
+        }
+        if (!mongoose.Types.ObjectId.isValid(fisioterapeutaId)) {
+            return res.status(400).json({
+                message: "El ID del fisioterapeuta no es válido"
+            });
+        }
+
+        const fisioterapeuta = await User.findOne({
+            _id: fisioterapeutaId,
+            rol: "fisioterapeuta"
+        });
+
+        if (!fisioterapeuta) {
+            return res.status(404).json({
+                message: "Fisioterapeuta no encontrado"
             });
         }
 

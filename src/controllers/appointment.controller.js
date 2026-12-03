@@ -38,11 +38,14 @@ export const getAvailableHours = async (req, res, next) => {
             });
         }
 
-        const date = new Date(`${fecha}T00:00:00`);
+        const [year, month, day] = fecha.split("-").map(Number);
+
+        const date = new Date(year, month - 1, day);
 
         if (
-            isNaN(date.getTime()) ||
-            date.toISOString().slice(0, 10) !== fecha
+            date.getFullYear() !== year ||
+            date.getMonth() !== month - 1 ||
+            date.getDate() !== day
         ) {
             return res.status(400).json({
                 message: "La fecha no es válida"
@@ -181,11 +184,14 @@ export const createAppointment = async (req, res, next) => {
         }
 
         // 3. Validar que la fecha exista realmente
-        const date = new Date(`${fecha}T00:00:00`);
+        const [year, month, day] = fecha.split("-").map(Number);
+
+        const date = new Date(year, month - 1, day);
 
         if (
-            isNaN(date.getTime()) ||
-            date.toISOString().slice(0, 10) !== fecha
+            date.getFullYear() !== year ||
+            date.getMonth() !== month - 1 ||
+            date.getDate() !== day
         ) {
             return res.status(400).json({
                 message: "La fecha no es válida"
@@ -468,7 +474,12 @@ export const getMyAppointmentHistory = async (req, res, next) => {
 //paciente vea las proximas citas
 export const getMyFutureAppointments = async (req, res, next) => {
     try {
-        const hoy = new Date().toISOString().split("T")[0];
+        const hoy = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Guayaquil",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).format(new Date());
 
         const citas = await Appointment.find({
             paciente: req.usuario.id,
@@ -507,16 +518,20 @@ export const getPhysiotherapistAppointments = async (req, res, next) => {
             fisioterapeuta: req.usuario.id
         };
         if (fecha) {
-            const fechaValida =
-                /^\d{4}-\d{2}-\d{2}$/.test(fecha) &&
-                (() => {
-                    const fechaDate = new Date(`${fecha}T00:00:00Z`);
+            const formatoFecha = /^\d{4}-\d{2}-\d{2}$/;
 
-                    return (
-                        !Number.isNaN(fechaDate.getTime()) &&
-                        fechaDate.toISOString().slice(0, 10) === fecha
-                    );
-                })();
+            let fechaValida = false;
+
+            if (formatoFecha.test(fecha)) {
+                const [year, month, day] = fecha.split("-").map(Number);
+
+                const fechaDate = new Date(year, month - 1, day);
+
+                fechaValida =
+                    fechaDate.getFullYear() === year &&
+                    fechaDate.getMonth() === month - 1 &&
+                    fechaDate.getDate() === day;
+            }
 
             if (!fechaValida) {
                 return res.status(400).json({

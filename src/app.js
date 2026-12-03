@@ -5,8 +5,10 @@ import userRoutes from "./routes/user.routes.js";
 import availabilityRoutes from "./routes/availability.routes.js";
 import appointmentRoutes from "./routes/appointment.routes.js";
 import errorHandler from "./middlewares/error.middleware.js";
+import helmet from "helmet";
 
 const app = express();
+app.use(helmet());
 
 app.use(cors({
     origin: (origin, callback) => {

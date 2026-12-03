@@ -432,6 +432,34 @@ export const updateAppointmentStatus = async (req, res, next) => {
             });
         }
 
+        if (estado === "confirmada") {
+            const ahora = new Date();
+
+            const fechaActualEcuador = new Intl.DateTimeFormat("en-CA", {
+                timeZone: "America/Guayaquil",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }).format(ahora);
+
+            const horaActualEcuador = new Intl.DateTimeFormat("en-GB", {
+                timeZone: "America/Guayaquil",
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23"
+            }).format(ahora);
+
+            if (
+                cita.fecha < fechaActualEcuador ||
+                (cita.fecha === fechaActualEcuador &&
+                    cita.hora <= horaActualEcuador)
+            ) {
+                return res.status(400).json({
+                    message: "No se puede confirmar una cita cuya fecha u hora ya comenzó o pasó"
+                });
+            }
+        }
+
         cita.estado = estado;
         await cita.save();
 

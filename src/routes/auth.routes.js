@@ -10,7 +10,7 @@ const router = express.Router();
 router.post("/register", register);
 router.post("/login", loginLimiter, login);
 router.post("/recuperar-password", recoveryLimiter, forgotPassword);
-router.post("/restablecer-password", resetPassword);
+router.post("/restablecer-password", recoveryLimiter, resetPassword);
 
 router.put(
     "/cambiar-password",

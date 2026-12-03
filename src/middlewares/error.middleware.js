@@ -15,10 +15,15 @@ const errorHandler = (err, req, res, next) => {
 
     const statusCode = err.statusCode || 500;
 
-    const message =
-        statusCode >= 500
-            ? "Error interno del servidor"
-            : err.message;
+    let message;
+
+    if (err.type === "entity.too.large") {
+        message = "El cuerpo de la solicitud supera el tamaño permitido";
+    } else if (statusCode >= 500) {
+        message = "Error interno del servidor";
+    } else {
+        message = err.message;
+    }
 
     res.status(statusCode).json({
         message
